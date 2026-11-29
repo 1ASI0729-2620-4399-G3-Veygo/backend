@@ -399,6 +399,115 @@ namespace Veygo.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.M
                     b.ToTable("vehicles");
                 });
 
+            modelBuilder.Entity("Veygo.Platform.Iam.Domain.Model.Aggregates.User", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("bio");
+
+                    b.Property<DateTime?>("BirthDate")
+                        .HasColumnType("date")
+                        .HasColumnName("birth_date");
+
+                    b.Property<DateTimeOffset?>("CreatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)")
+                        .HasColumnName("district");
+
+                    b.Property<string>("DocumentNumber")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("document_number");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("varchar(254)")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("full_name");
+
+                    b.Property<bool>("IdentityVerified")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("identity_verified");
+
+                    b.Property<string>("OwnerType")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("owner_type");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<DateTimeOffset?>("PasswordUpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("password_updated_at");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PhotoUrl")
+                        .IsRequired()
+                        .HasColumnType("longtext")
+                        .HasColumnName("photo_url");
+
+                    b.Property<double>("Rating")
+                        .HasColumnType("double")
+                        .HasColumnName("rating");
+
+                    b.Property<int>("ReviewsCount")
+                        .HasColumnType("int")
+                        .HasColumnName("reviews_count");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("role");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetime")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("p_k_users");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("i_x_users_email");
+
+                    b.ToTable("users");
+                });
+
             modelBuilder.Entity("Veygo.Platform.Notification.Domain.Model.Aggregates.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -574,6 +683,84 @@ namespace Veygo.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.M
                     b.Navigation("Insurance");
 
                     b.Navigation("Location")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Veygo.Platform.Iam.Domain.Model.Aggregates.User", b =>
+                {
+                    b.OwnsOne("Veygo.Platform.Iam.Domain.Model.ValueObjects.DriverLicense", "DriverLicense", b1 =>
+                        {
+                            b1.Property<int>("UserId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Category")
+                                .IsRequired()
+                                .HasMaxLength(10)
+                                .HasColumnType("varchar(10)")
+                                .HasColumnName("driver_license_category");
+
+                            b1.Property<DateTime?>("ExpiresAt")
+                                .HasColumnType("date")
+                                .HasColumnName("driver_license_expires_at");
+
+                            b1.Property<DateTime?>("IssuedAt")
+                                .HasColumnType("date")
+                                .HasColumnName("driver_license_issued_at");
+
+                            b1.Property<string>("Number")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("varchar(20)")
+                                .HasColumnName("driver_license_number");
+
+                            b1.Property<bool>("Verified")
+                                .HasColumnType("tinyint(1)")
+                                .HasColumnName("driver_license_verified");
+
+                            b1.HasKey("UserId")
+                                .HasName("p_k_users");
+
+                            b1.ToTable("users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId")
+                                .HasConstraintName("f_k_users_users__user_id");
+                        });
+
+                    b.OwnsOne("Veygo.Platform.Iam.Domain.Model.ValueObjects.UserPreferences", "Preferences", b1 =>
+                        {
+                            b1.Property<int>("UserId")
+                                .HasColumnType("int");
+
+                            b1.Property<bool>("DarkMode")
+                                .HasColumnType("tinyint(1)")
+                                .HasColumnName("preferences_dark_mode");
+
+                            b1.Property<bool>("Notifications")
+                                .HasColumnType("tinyint(1)")
+                                .HasColumnName("preferences_notifications");
+
+                            b1.Property<bool>("Promotions")
+                                .HasColumnType("tinyint(1)")
+                                .HasColumnName("preferences_promotions");
+
+                            b1.Property<bool>("TwoFactor")
+                                .HasColumnType("tinyint(1)")
+                                .HasColumnName("preferences_two_factor");
+
+                            b1.HasKey("UserId")
+                                .HasName("p_k_users");
+
+                            b1.ToTable("users");
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId")
+                                .HasConstraintName("f_k_users_users__user_id");
+                        });
+
+                    b.Navigation("DriverLicense");
+
+                    b.Navigation("Preferences")
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

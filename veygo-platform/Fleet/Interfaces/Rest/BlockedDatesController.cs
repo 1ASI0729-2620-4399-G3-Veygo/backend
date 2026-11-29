@@ -10,12 +10,14 @@ using Veygo.Platform.Fleet.Interfaces.Rest.Resources;
 using Veygo.Platform.Fleet.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Fleet.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for the availability calendar of vehicles (blocked days).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
@@ -44,6 +46,7 @@ public class BlockedDatesController(
     }
 
     [HttpGet]
+    [AllowAnonymous]
     [EndpointSummary("Gets the blocked days of a vehicle")]
     [ProducesResponseType(typeof(IEnumerable<BlockedDateResource>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -56,6 +59,7 @@ public class BlockedDatesController(
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [EndpointSummary("Gets a blocked day by id")]
     [ProducesResponseType(typeof(BlockedDateResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

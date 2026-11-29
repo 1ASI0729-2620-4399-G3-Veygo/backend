@@ -8,8 +8,10 @@ y **OpenAPI + Scalar**, siguiendo la misma arquitectura que trabajamos en clase 
 Learning Center Platform): DDD con bounded contexts, capas Domain / Application / Infrastructure / Interfaces,
 CQS (command y query services), Repository + Unit of Work, patrón Result y Problem Details (RFC 9457).
 
-> **IAM todavía no está incluido** (se implementa en la siguiente entrega). Por ahora `ownerId`, `renterId`,
-> `senderId` y `userId` son ids enteros de los usuarios que siguen viviendo en la Fake API (`/users`).
+La autenticación y autorización están en el bounded context **IAM**: registro e inicio de sesión con contraseñas
+cifradas con **BCrypt** y tokens **JWT**. Casi todos los endpoints requieren el header `Authorization: Bearer {token}`;
+solo el registro, el inicio de sesión, los perfiles públicos y la consulta del catálogo (vehículos, fechas bloqueadas y
+calificaciones) son públicos.
 
 ## Despliegue
 
@@ -20,7 +22,6 @@ CQS (command y query services), Repository + Unit of Work, patrón Result y Prob
 | Documento OpenAPI | — | https://veygo-platform.onrender.com/openapi/v1.json |
 | Base de datos | Aiven for MySQL | `veygo-mysql` (SSL obligatorio) |
 | Aplicación web (frontend) | Firebase Hosting | https://veygo-web-app.web.app |
-| Usuarios (temporal, hasta IAM) | Fake API en Render | https://veygo-fake-api.onrender.com/api/v1/users |
 
 Render vuelve a desplegar automáticamente con cada push a `main`. Al iniciar, la aplicación aplica las migraciones
 pendientes sobre la base de Aiven.
@@ -37,6 +38,8 @@ pendientes sobre la base de Aiven.
 | MySql.EntityFrameworkCore | 10.0.12 | Proveedor MySQL (`UseMySQL`) |
 | Humanizer | 3.0.10 | Nombres de tablas y columnas en snake_case y plural |
 | Cortex.Mediator | 3.1.2 | Publicación de eventos de dominio |
+| BCrypt.Net-Next | 4.2.0 | Hash de contraseñas (IAM) |
+| System.IdentityModel.Tokens.Jwt / Microsoft.IdentityModel.Tokens | 8.23.0 | Tokens de acceso JWT (IAM) |
 | Microsoft.AspNetCore.OpenApi | 10.0.14 | Documento OpenAPI |
 | Scalar.AspNetCore | 2.18.2 | Interfaz de documentación de la API |
 
@@ -52,13 +55,14 @@ backend/
     ├── appsettings.json                # Configuración base (Production)
     ├── appsettings.Development.json    # MySQL local y carga de datos de ejemplo
     ├── Shared/                         # Base común + AppDbContext, migraciones y seeder
+    ├── Iam/
     ├── Fleet/
     ├── Booking/
     ├── Engagement/
     ├── Reputation/
     ├── Communication/
     ├── Notification/
-    └── SampleData/veygo-sample-data.json
+    └── SampleData/                     # veygo-sample-users.json y veygo-sample-data.json
 ```
 
 Cada bounded context tiene las capas `Domain`, `Application`, `Infrastructure` e `Interfaces`.
@@ -68,6 +72,7 @@ Cada bounded context tiene las capas `Domain`, `Application`, `Infrastructure` e
 | Contexto | Responsabilidad | Agregados | Endpoints |
 |---|---|---|---|
 | **Shared** | Base común: `AggregateRoot`, `Result<T>`, `Error`, repositorio base, unit of work, interceptores, manejo de errores, localización | — | — |
+| **IAM** | Cuentas de usuario (arrendatario o propietario), registro, inicio de sesión, perfil y autorización | `User` | `/api/v1/users`, `/api/v1/tokens` |
 | **Fleet** | Vehículos de los propietarios y su calendario de disponibilidad | `Vehicle`, `BlockedDate` | `/api/v1/vehicles`, `/api/v1/blocked-dates` |
 | **Booking** | Reservas: solicitud, confirmación, rechazo, cancelación y cierre | `Booking` | `/api/v1/bookings` |
 | **Engagement** | Vehículos favoritos de los arrendatarios | `Favorite` | `/api/v1/favorites` |
@@ -81,11 +86,20 @@ Comunicación entre contextos (Anti-Corruption Layer):
 - Booking, Engagement y Communication consultan a Fleet mediante `IFleetContextFacade`.
 - Reputation consulta a Booking mediante `IBookingContextFacade`.
 - Booking publica `BookingStatusChangedEvent`, que Notification escucha (`BookingStatusChangedEventHandler`).
+- Reputation publica `ReviewCreatedEvent`; IAM lo escucha (`ReviewCreatedEventHandler`) y recalcula la calificación
+  del propietario consultando a Reputation mediante `IReputationContextFacade`.
+- IAM expone `IIamContextFacade` para que otros contextos consulten si un usuario existe y su rol.
 
 ## Endpoints
 
 | Método | Ruta | Descripción |
 |---|---|---|
+| POST | `/api/v1/users` | Registra un usuario (`renter` u `owner`). Público |
+| POST | `/api/v1/tokens` | Inicia sesión: devuelve el usuario y su token JWT. Público |
+| GET | `/api/v1/users/{id}` | Perfil completo del usuario autenticado o perfil público (sin datos privados). Público |
+| PATCH | `/api/v1/users/{id}` | Actualiza datos personales, foto o preferencias (solo la propia cuenta) |
+| PUT | `/api/v1/users/{id}/password` | Cambia la contraseña verificando la actual (solo la propia cuenta) |
+| DELETE | `/api/v1/users/{id}` | Elimina la propia cuenta |
 | POST | `/api/v1/vehicles` | Registra un vehículo (placa única) |
 | GET | `/api/v1/vehicles?ownerId=&published=` | Lista vehículos (todos, de un propietario o el catálogo publicado) |
 | GET | `/api/v1/vehicles/{id}` | Detalle de un vehículo |
@@ -116,6 +130,12 @@ Comunicación entre contextos (Anti-Corruption Layer):
 
 Todos los endpoints `GET /{id}` también existen para cada recurso. La documentación interactiva está en `/scalar`
 y el documento OpenAPI en `/openapi/v1.json`.
+
+**Autorización:** el middleware `RequestAuthorizationMiddleware` lee el token de cada petición y el atributo
+`[Authorize]` responde **401** si no hay un usuario autenticado. Los endpoints con `[AllowAnonymous]` son públicos:
+`POST /users`, `POST /tokens`, `GET /users/{id}` (perfil público) y los `GET` de vehículos, fechas bloqueadas y
+calificaciones. En Scalar, inicia sesión
+con `POST /api/v1/tokens`, copia el `token` y pégalo en **Authentication → Bearer**.
 
 Los errores responden con Problem Details (`title`, `status`, `detail`, `instance` y la extensión `code`, por
 ejemplo `Booking.VehicleNotAvailable`), traducidos al español si la petición envía `Accept-Language: es`.
@@ -161,7 +181,8 @@ usa el despliegue en Render:
 |---|---|
 | `ConnectionStrings__DefaultConnection` | `server=<host-aiven>;port=<puerto>;user=avnadmin;password=<clave>;database=defaultdb;SslMode=Required` |
 | `PORT` | `8080` |
-| `Database__SeedSampleData` | `true` (carga los datos de ejemplo solo si la base está vacía) |
+| `TokenSettings__Secret` | Clave para firmar los tokens JWT (mínimo 32 caracteres; la aplicación no inicia sin ella) |
+| `Database__SeedSampleData` | `true` (carga los usuarios si la tabla `users` está vacía y los datos de ejemplo si no hay vehículos) |
 
 Las credenciales se configuran únicamente en el panel de Render (**Environment**) y nunca se suben al repositorio.
 
@@ -192,10 +213,13 @@ Web Service conectado a este repositorio:
 
 Variables del frontend (las rutas del backend son kebab-case):
 
-| Archivo | `VITE_VEYGO_API_URL` | `VITE_IAM_API_URL` |
-|---|---|---|
-| `.env.development` | `http://localhost:5080/api/v1` | `http://localhost:3000/api/v1` (json-server) |
-| `.env.production` | `https://veygo-platform.onrender.com/api/v1` | `https://veygo-fake-api.onrender.com/api/v1` |
+| Archivo | `VITE_VEYGO_API_URL` |
+|---|---|
+| `.env.development` | `http://localhost:5080/api/v1` |
+| `.env.production` | `https://veygo-platform.onrender.com/api/v1` |
+
+El frontend inicia sesión con `POST /tokens`, guarda el token y lo envía en `Authorization: Bearer {token}` en cada
+petición. Las cuentas de ejemplo (`SampleData/veygo-sample-users.json`) usan la contraseña `Veygo2026!`.
 
 En ambos: `VITE_BLOCKED_DATES_ENDPOINT_PATH="/blocked-dates"`.
 
@@ -221,5 +245,10 @@ En ambos: `VITE_BLOCKED_DATES_ENDPOINT_PATH="/blocked-dates"`.
 - La fecha de negocio es la de Lima (`BusinessCalendar.Today`), no la UTC del servidor.
 - El esquema se gestiona con migraciones de EF Core (`InitialCreate`) y `Database.MigrateAsync()` al iniciar, en
   lugar de `EnsureCreated`, para poder evolucionar la base desplegada sin borrarla.
+- IAM sigue el modelo del Learning Center Platform (`RequestAuthorizationMiddleware`, `[Authorize]`,
+  `[AllowAnonymous]`, BCrypt y JWT), con recursos REST en lugar de acciones: `POST /users` registra y `POST /tokens`
+  inicia sesión. El 401 también responde con Problem Details, con el código `Iam.Unauthorized`.
+- Los usuarios de ejemplo conservan sus ids originales porque los demás contextos los referencian por id
+  (`ownerId`, `renterId`, `senderId`, `userId`).
 - Los value objects propios (`VehicleLocation`, `VehicleInsurance`) se guardan en la tabla `vehicles` como owned
   types; la convención snake_case no renombra su clave para no chocar con la de `Vehicle`.
