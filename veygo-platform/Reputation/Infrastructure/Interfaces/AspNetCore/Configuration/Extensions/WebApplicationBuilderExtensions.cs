@@ -5,6 +5,8 @@ using Veygo.Platform.Reputation.Application.Internal.QueryServices;
 using Veygo.Platform.Reputation.Application.QueryServices;
 using Veygo.Platform.Reputation.Domain.Repositories;
 using Veygo.Platform.Reputation.Infrastructure.Persistence.EntityFrameworkCore.Repositories;
+using Veygo.Platform.Reputation.Interfaces.ACL;
+using Veygo.Platform.Reputation.Interfaces.ACL.Internal;
 
 namespace Veygo.Platform.Reputation.Infrastructure.Interfaces.AspNetCore.Configuration.Extensions;
 
@@ -19,5 +21,6 @@ public static class WebApplicationBuilderExtensions
         builder.Services.AddScoped<IReviewCommandService, ReviewCommandService>();
         builder.Services.AddScoped<IReviewQueryService, ReviewQueryService>();
         builder.Services.AddScoped<ExternalBookingService>();
+        builder.Services.AddScoped<IReputationContextFacade, ReputationContextFacade>();
     }
 }
