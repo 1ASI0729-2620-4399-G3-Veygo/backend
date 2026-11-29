@@ -3,6 +3,7 @@ using Veygo.Platform.Booking.Infrastructure.Persistence.EntityFrameworkCore.Conf
 using Veygo.Platform.Communication.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using Veygo.Platform.Engagement.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using Veygo.Platform.Fleet.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
+using Veygo.Platform.Iam.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using Veygo.Platform.Notification.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using Veygo.Platform.Reputation.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
 using Veygo.Platform.Shared.Infrastructure.Persistence.EntityFrameworkCore.Configuration.Extensions;
@@ -30,6 +31,7 @@ public class AppDbContext(DbContextOptions options) : DbContext(options)
         base.OnModelCreating(builder);
 
         // Per bounded context configuration
+        builder.ApplyIamConfiguration();
         builder.ApplyFleetConfiguration();
         builder.ApplyBookingConfiguration();
         builder.ApplyEngagementConfiguration();
