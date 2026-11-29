@@ -141,4 +141,22 @@
     <data name="Reputation.RentalNotFinished" xml:space="preserve">
         <value>Solo se pueden calificar alquileres finalizados.</value>
     </data>
+    <data name="Iam.InvalidCredentials" xml:space="preserve">
+        <value>El correo o la contraseña son incorrectos.</value>
+    </data>
+    <data name="Iam.NotAccountOwner" xml:space="preserve">
+        <value>Solo el dueño de la cuenta puede modificarla.</value>
+    </data>
+    <data name="Iam.Unauthorized" xml:space="preserve">
+        <value>Inicia sesión para usar este recurso.</value>
+    </data>
+    <data name="Iam.UserNotFound" xml:space="preserve">
+        <value>No se encontró el usuario.</value>
+    </data>
+    <data name="Iam.EmailAlreadyRegistered" xml:space="preserve">
+        <value>El correo ya está registrado.</value>
+    </data>
+    <data name="Iam.WrongCurrentPassword" xml:space="preserve">
+        <value>La contraseña actual es incorrecta.</value>
+    </data>
 </root>
