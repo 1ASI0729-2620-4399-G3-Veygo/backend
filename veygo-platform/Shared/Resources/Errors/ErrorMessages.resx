@@ -141,4 +141,22 @@
     <data name="Reputation.RentalNotFinished" xml:space="preserve">
         <value>Only finished rentals can be reviewed.</value>
     </data>
+    <data name="Iam.InvalidCredentials" xml:space="preserve">
+        <value>The email or password is incorrect.</value>
+    </data>
+    <data name="Iam.UserNotFound" xml:space="preserve">
+        <value>The user was not found.</value>
+    </data>
+    <data name="Iam.WrongCurrentPassword" xml:space="preserve">
+        <value>The current password is incorrect.</value>
+    </data>
+    <data name="Iam.NotAccountOwner" xml:space="preserve">
+        <value>Only the owner of the account can change it.</value>
+    </data>
+    <data name="Iam.Unauthorized" xml:space="preserve">
+        <value>Sign in to use this resource.</value>
+    </data>
+    <data name="Iam.EmailAlreadyRegistered" xml:space="preserve">
+        <value>The email is already registered.</value>
+    </data>
 </root>
