@@ -1,6 +1,6 @@
 ﻿namespace Veygo.Platform.Iam.Domain.Model.Queries;
 
-public class GetUserByIdQuery
-{
-    
-}
+/// <summary>
+///     Query to get a user by id.
+/// </summary>
+public record GetUserByIdQuery(int UserId);
