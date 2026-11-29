@@ -10,12 +10,14 @@ using Veygo.Platform.Communication.Interfaces.Rest.Resources;
 using Veygo.Platform.Communication.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Communication.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for conversations (Communication bounded context).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]

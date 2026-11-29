@@ -9,12 +9,14 @@ using Veygo.Platform.Booking.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
 using BookingAggregate = Veygo.Platform.Booking.Domain.Model.Aggregates.Booking;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Booking.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for bookings (Booking bounded context).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
