@@ -1,6 +1,6 @@
 ﻿namespace Veygo.Platform.Iam.Domain.Model.Commands;
 
-public class DeleteUserCommand
-{
-    
-}
+/// <summary>
+///     Command to permanently delete a user account.
+/// </summary>
+public record DeleteUserCommand(int UserId);
