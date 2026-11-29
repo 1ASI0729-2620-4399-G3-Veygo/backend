@@ -9,12 +9,14 @@ using Veygo.Platform.Reputation.Interfaces.Rest.Resources;
 using Veygo.Platform.Reputation.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Reputation.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for reviews (Reputation bounded context).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
@@ -45,6 +47,7 @@ public class ReviewsController(
     }
 
     [HttpGet]
+    [AllowAnonymous]
     [EndpointSummary("Gets reviews")]
     [EndpointDescription(
         "Gets the reviews received by an owner (ownerId), written by a renter (renterId) or of a vehicle (vehicleId), most recent first.")]
@@ -68,6 +71,7 @@ public class ReviewsController(
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [EndpointSummary("Gets a review by id")]
     [ProducesResponseType(typeof(ReviewResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

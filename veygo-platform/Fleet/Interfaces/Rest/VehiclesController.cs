@@ -11,12 +11,14 @@ using Veygo.Platform.Fleet.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Application.Model;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Fleet.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for vehicles (Fleet bounded context).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
@@ -45,6 +47,7 @@ public class VehiclesController(
     }
 
     [HttpGet]
+    [AllowAnonymous]
     [EndpointSummary("Gets vehicles")]
     [EndpointDescription(
         "Gets all the vehicles. Use ownerId to get the vehicles of an owner and published=true to get the catalog.")]
@@ -63,6 +66,7 @@ public class VehiclesController(
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     [EndpointSummary("Gets a vehicle by id")]
     [ProducesResponseType(typeof(VehicleResource), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

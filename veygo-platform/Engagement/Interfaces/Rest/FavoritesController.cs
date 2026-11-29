@@ -10,12 +10,14 @@ using Veygo.Platform.Engagement.Interfaces.Rest.Resources;
 using Veygo.Platform.Engagement.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Interfaces.Rest.Transform;
 using Veygo.Platform.Shared.Resources.Errors;
+using Veygo.Platform.Iam.Infrastructure.Pipeline.Middleware.Attributes;
 
 namespace Veygo.Platform.Engagement.Interfaces.Rest;
 
 /// <summary>
 ///     REST controller for favorite vehicles (Engagement bounded context).
 /// </summary>
+[Authorize]
 [ApiController]
 [Route("api/v1/[controller]")]
 [Produces(MediaTypeNames.Application.Json)]
