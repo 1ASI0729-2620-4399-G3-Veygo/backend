@@ -1,4 +1,5 @@
 using Veygo.Platform.Reputation.Domain.Model.Commands;
+using Veygo.Platform.Reputation.Domain.Model.Events;
 using Veygo.Platform.Reputation.Domain.Model.ValueObjects;
 using Veygo.Platform.Shared.Domain.Model.Aggregates.Internal;
 using Veygo.Platform.Shared.Domain.Model.Entities;
@@ -46,6 +47,7 @@ public class Review : AggregateRoot, IAuditableEntity
         RenterId = booking.RenterId;
         Rating = command.Rating;
         Comment = comment;
+        AddDomainEvent(new ReviewCreatedEvent(BookingId, VehicleId, OwnerId, RenterId, Rating));
     }
 
     public int Id { get; private set; }
